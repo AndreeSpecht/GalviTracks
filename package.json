@@ -1,0 +1,14 @@
+{
+  "name": "galvitracks-painel",
+  "private": true,
+  "description": "Testes do frontend (painel web) do GalviTracks",
+  "type": "module",
+  "scripts": {
+    "test": "node --import ./tests/frontend/dom.js --test \"tests/frontend/*.test.js\"",
+    "cobertura": "c8 --all --src radar_tracker/static/js --include \"radar_tracker/static/js/**\" --reporter text --reporter html --report-dir cobertura-frontend node --import ./tests/frontend/dom.js --test \"tests/frontend/*.test.js\""
+  },
+  "devDependencies": {
+    "c8": "^10.1.3",
+    "jsdom": "^26.1.0"
+  }
+}
