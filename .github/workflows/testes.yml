@@ -21,3 +21,14 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: pytest
+
+  frontend:
+    # Testes do painel (módulos JS) com jsdom, e relatório de cobertura (c8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - run: npm run cobertura

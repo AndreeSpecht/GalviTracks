@@ -98,6 +98,6 @@ Veja o [cronograma](cronograma.md): confirmação de entrega por parada, indicad
 
 1. Crie um branch a partir de `main` (`feat/nome-da-funcionalidade`).
 2. Escreva ou atualize os testes em `tests/`.
-3. Rode `pytest` antes de cada commit.
+3. Rode `pytest` (backend) e `npm test` (frontend) antes de cada commit.
 4. Use mensagens no padrão `tipo: descrição no imperativo`.
 5. Abra um Pull Request. O CI precisa passar antes do merge.
