@@ -5,6 +5,7 @@ import threading
 import time
 
 
+# Limite de conexões SSE abertas ao mesmo tempo (cada uma ocupa uma thread do waitress)
 class Streams:
     def __init__(self, limite):
         self._vagas = threading.BoundedSemaphore(limite)
@@ -25,6 +26,7 @@ class Streams:
         return liberar
 
 
+# Gerador do SSE: espera mudança na frota, agrupa em 250 ms e envia "event: estado"; ping a cada 15 s
 def eventos(frota, snapshot, liberar, desconectado=lambda: False, ping_s=15, intervalo_s=0.25):
     """snapshot(estado) enriquece o mesmo objeto usado pelo endpoint de polling.
 

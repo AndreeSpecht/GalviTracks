@@ -8,6 +8,8 @@ from radar_tracker import create_app
 from radar_tracker.config import Config
 
 
+# Servidor de produção (waitress); clear_untrusted_proxy_headers=False mantém o X-Forwarded-For
+# que o bloqueio de acesso externo precisa (sem isso o bloqueio não funcionava pelo túnel)
 def criar_servidor(app, port):
     """Configuração compartilhada com a verificação real do stream."""
     from waitress import create_server

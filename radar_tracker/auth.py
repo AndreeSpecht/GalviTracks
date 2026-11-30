@@ -31,6 +31,7 @@ ROTAS_PUBLICAS = frozenset({"/login", "/logout", "/primeiro-acesso", "/api/healt
 # Hash usado quando o login não existe, para a resposta levar o mesmo tempo
 _HASH_FALSO = generate_password_hash(secrets.token_hex(8))
 
+# Limite de login: 5 tentativas erradas em 5 minutos por IP
 TENTATIVAS_MAX = 5
 TENTATIVAS_JANELA_S = 300
 _tentativas = {}
@@ -97,6 +98,7 @@ def _limpar_falhas(ip):
         _tentativas.pop(ip, None)
 
 
+# Só confia no X-Forwarded-For se a conexão vier do proxy (Caddy) configurado em PROXIES_CONFIAVEIS
 def _proxy_confiavel(ip):
     """Verdadeiro se o IP está em PROXIES_CONFIAVEIS (IPs ou faixas CIDR separados por vírgula)."""
     try:
@@ -177,6 +179,7 @@ def _exigir_login():
     return redirect(url_for("auth.login", prox=request.full_path.rstrip("?")))
 
 
+# Proteção CSRF: recusa POST vindo de outro site (cabeçalho Origin diferente)
 def _mesma_origem():
     """Navegadores mandam Origin em POST; se vier de outro site, recusa (proteção CSRF)."""
     origem = request.headers.get("Origin")
@@ -185,6 +188,7 @@ def _mesma_origem():
     return urlsplit(origem).netloc.lower() == request.host.lower()
 
 
+# Autorização: só o perfil gestor gerencia usuários (senão 403)
 def exigir_gestor():
     if g.usuario is None or g.usuario["perfil"] != "gestor":
         return jsonify({"ok": 0, "erro": "Apenas o gestor pode fazer isso."}), 403

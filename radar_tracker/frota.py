@@ -96,6 +96,7 @@ class Frota:
                     versao = self._numero_finito(moto["versao"])
                     moto["versao"] = max(0, int(versao)) if versao is not None else 0
 
+    # Toda mudança aumenta a versão e acorda quem espera (o SSE); a sessão é gravada em segundo plano
     def _mudou(self, mid):
         """Chamado com o lock: publica uma revisão e agenda a persistência."""
         self.estado[int(mid)]["versao"] += 1
@@ -112,6 +113,7 @@ class Frota:
             self._versao += 1
             self._condicao.notify_all()
 
+    # Usado pelo SSE: dorme até a versão mudar (ou 15 s, para mandar um ping)
     def esperar_mudanca(self, versao, timeout=15):
         with self._condicao:
             self._condicao.wait_for(lambda: self._versao != versao or self._encerrada, timeout)
@@ -259,6 +261,7 @@ class Frota:
         self.salvar()
         return True
 
+    # Fecha a entrega, grava a viagem no histórico e o motoboy volta a LIVRE
     def finalizar(self, mid, registrar=None):
         """Encerra a rota e devolve os dados da viagem para o histórico (ou None)."""
         with self._lock:
@@ -306,6 +309,8 @@ class Frota:
         except (TypeError, ValueError, OverflowError):
             return None
 
+    # Filtro de GPS: descarta precisão > 100 m, leitura fora de ordem e salto > 150 km/h;
+    # suaviza a velocidade exibida (média móvel) e avisa o painel com _mudou()
     def atualizar_posicao(self, mid, lat, lon, ts=None, precisao_m=None, vel_dispositivo=None,
                           curso=None, detalhes=False):
         """Retorna velocidade BRUTA (compatibilidade), ou registro aceito se detalhes=True.
