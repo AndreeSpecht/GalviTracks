@@ -17,9 +17,11 @@ from .frota import MotoboyNaoEncontrado
 from .stream import eventos
 
 log = logging.getLogger(__name__)
+# Blueprint: "pacote de rotas" do Flask, registrado no app pelo create_app() (__init__.py)
 bp = Blueprint("radar", __name__)
 
 
+# Atalhos para os serviços guardados no app: estado dos motoboys, SQLite e variáveis do .env
 def _frota():
     return current_app.extensions["radar"]["frota"]
 
@@ -32,6 +34,7 @@ def _cfg():
     return current_app.extensions["radar"]["config"]
 
 
+# Exige corpo JSON no formato objeto; senão responde 400
 def _json():
     dados = request.get_json(silent=True)
     if not isinstance(dados, dict):
@@ -39,6 +42,7 @@ def _json():
     return dados
 
 
+# Validação do backend: converte o campo pelo tipo, recusa vazio, NaN e lat/lon fora da faixa (400)
 def _campo(dados, nome, tipo=str):
     try:
         valor = tipo(dados[nome])
@@ -54,6 +58,7 @@ def _campo(dados, nome, tipo=str):
     return valor
 
 
+# Erros viram JSON {"ok": 0, "erro": ...} para o painel mostrar a mensagem
 @bp.errorhandler(MotoboyNaoEncontrado)
 def _motoboy_inexistente(_erro):
     return jsonify({"ok": 0, "erro": "Motoboy não encontrado."}), 404
@@ -70,6 +75,7 @@ ROTAS_EXTERNAS = frozenset({"/api/gps/owntracks", "/api/health"})
 _CABECALHOS_PROXY = ("X-Forwarded-For", "Forwarded", "X-Real-IP", "CF-Connecting-IP")
 
 
+# Veio da internet? Cabeçalho de proxy (túnel/Caddy), domínio do ngrok ou IP público
 def _requisicao_externa():
     """Verdadeiro se a requisição veio da internet (por túnel/proxy ou de um IP público).
 
@@ -90,6 +96,8 @@ def _requisicao_externa():
     return not (ip.is_loopback or ip.is_private or ip.is_link_local)
 
 
+# Roda antes de TODA requisição: bloqueia (403) o que vem da internet, menos GPS e health.
+# Na nuvem ACESSO_PAINEL_INTERNET=1 libera o painel, protegido pelo login do auth.py
 @bp.before_app_request
 def _proteger_acesso_externo():
     if not _requisicao_externa():
@@ -116,11 +124,13 @@ def index():
                            usuario={k: usuario.get(k) for k in ("id", "nome", "usuario", "perfil")})
 
 
+# Saúde do servidor: usado pelo healthcheck do Docker
 @bp.route("/api/health")
 def health():
     return jsonify({"status": "ok"})
 
 
+# Lista dos motoboys (nome, cor e Tracker ID do OwnTracks)
 @bp.route("/api/motoboys")
 def motoboys():
     return jsonify([{"id": m["id"], "nome": m["nome"], "cor": m["cor"], "tid": str(m["tid"])}
@@ -138,11 +148,13 @@ def _estado_com_alertas():
     return frota.snapshot_com_versao(lambda dados: _avaliar_estado(dados, banco, cfg))[1]
 
 
+# Polling: o painel consulta a cada 2 s quando o SSE não está disponível
 @bp.route("/api/estado")
 def estado():
     return jsonify(_estado_com_alertas())
 
 
+# Tempo real (SSE): limita as conexões abertas (STREAM_MAX) e devolve a vaga quando a aba fecha
 @bp.route("/api/stream")
 def stream():
     frota, banco, cfg = _frota(), _banco(), _cfg()
@@ -159,6 +171,7 @@ def stream():
     return resposta
 
 
+# Contadores do topo do painel: em rota, disponíveis, com alerta e totais do dia
 @bp.route("/api/resumo")
 def resumo():
     snapshot = _estado_com_alertas()
@@ -168,6 +181,7 @@ def resumo():
                     **_banco().resumo_dia()})
 
 
+# Alertas da frota, do mais grave para o mais leve
 @bp.route("/api/alertas")
 def lista_alertas():
     """Alertas ativos de toda a frota, do mais grave para o mais leve."""
@@ -180,6 +194,8 @@ def lista_alertas():
     return jsonify(sorted(saida, key=lambda a: ordem[a["nivel"]]))
 
 
+# Rotas da entrega: só validam a entrada; a regra de negócio fica no frota.py
+# Adiciona uma parada na rota do motoboy
 @bp.route("/api/add", methods=["POST"])
 def adicionar_parada():
     d = _json()
@@ -187,6 +203,7 @@ def adicionar_parada():
     return jsonify({"ok": int(ok)})
 
 
+# Remove uma parada
 @bp.route("/api/rm", methods=["POST"])
 def remover_parada():
     d = _json()
@@ -194,12 +211,14 @@ def remover_parada():
     return jsonify({"ok": int(ok)})
 
 
+# Reordena as paradas pelo vizinho mais próximo
 @bp.route("/api/otimizar", methods=["POST"])
 def otimizar():
     ok = _frota().otimizar(_campo(_json(), "id", int))
     return jsonify({"ok": int(ok)})
 
 
+# Sai para a entrega: o frota.iniciar exige o nº da nota e pelo menos uma parada
 @bp.route("/api/start", methods=["POST"])
 def iniciar():
     d = _json()
@@ -207,12 +226,14 @@ def iniciar():
     return jsonify({"ok": int(ok)})
 
 
+# Finaliza a entrega e grava a viagem no histórico
 @bp.route("/api/end", methods=["POST"])
 def finalizar():
     viagem = _frota().finalizar(_campo(_json(), "id", int), registrar=_banco().registrar_viagem)
     return jsonify({"ok": int(bool(viagem))})
 
 
+# Trajeto e tempo pelo OSRM (ou estimativa offline se o serviço cair)
 @bp.route("/api/calc", methods=["POST"])
 def calcular():
     paradas = _json().get("stops", [])
@@ -226,6 +247,7 @@ def calcular():
     return jsonify(roteamento.calcular_rota(paradas, {"lat": cfg.BASE_LAT, "lon": cfg.BASE_LON}, cfg))
 
 
+# Busca de endereço no Nominatim
 @bp.route("/api/buscar")
 def buscar():
     q = request.args.get("q", "").strip()
@@ -243,6 +265,7 @@ def _owntracks_autorizado():
     return hmac.compare_digest(str(enviado), token)
 
 
+# Converte para número sem quebrar: texto inválido, NaN ou infinito viram None
 def _numero(valor):
     try:
         numero = float(valor)
@@ -251,6 +274,8 @@ def _numero(valor):
         return None
 
 
+# Recebe a posição do celular: token -> valida -> bateria -> filtro de GPS -> grava a trilha.
+# Responde sempre [] (o OwnTracks espera uma lista; erro faria o app reenviar a leitura ruim)
 @bp.route("/api/gps/owntracks", methods=["POST"])
 def gps_owntracks():
     if not _owntracks_autorizado():
@@ -280,6 +305,7 @@ def gps_owntracks():
     return jsonify([])
 
 
+# Trilha de um motoboy num dia (ou últimas 24 h), usada no replay; simplificar=1 reduz os pontos
 @bp.route("/api/tracklog")
 def tracklog():
     try:
@@ -323,6 +349,7 @@ def atualizar_cliente():
     return jsonify({"ok": 1})
 
 
+# Cor do pino do cliente, no formato #rrggbb
 @bp.route("/api/update_color", methods=["POST"])
 def atualizar_cor():
     d = _json()
@@ -352,17 +379,20 @@ def indicadores():
     return jsonify(_banco().indicadores(request.args.get("inicio"), request.args.get("fim")))
 
 
+# Proteção contra fórmula maliciosa no Excel (=, +, -, @): o ' faz o Excel tratar como texto
 def _texto_seguro(v):
     """Evita que o Excel interprete texto digitado (nome, nota) como fórmula."""
     return "'" + v if isinstance(v, str) and v.startswith(("=", "+", "-", "@")) else v
 
 
+# Cabeçalho da planilha em negrito branco sobre o roxo da Galvitech
 def _cabecalho_excel(linha):
     for celula in linha:
         celula.font = Font(bold=True, color="FFFFFF")
         celula.fill = PatternFill("solid", fgColor="401F71")
 
 
+# Aba "Indicadores" do Excel: viagens, tempo e km por motoboy
 def _aba_indicadores(wb, inicio, fim):
     dados = _banco().indicadores(inicio, fim)
     ws = wb.create_sheet("Indicadores")
@@ -398,6 +428,7 @@ def _aba_indicadores(wb, inicio, fim):
     ws.freeze_panes = "B4"
 
 
+# Gera o Excel em memória (BytesIO, sem arquivo no disco) com as abas Histórico e Indicadores
 @bp.route("/baixar_excel")
 def baixar_excel():
     inicio, fim = request.args.get("inicio"), request.args.get("fim")
