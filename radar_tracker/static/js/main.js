@@ -13,6 +13,7 @@ import { abrirHistorico } from './historico.js';
 import { fecharMenu as fecharMenuUsuario, menuAberto as menuUsuarioAberto, montarUsuario } from './usuarios.js';
 import { abrirReplay, fecharReplay, replayAberto } from './replay.js';
 import { iniciarTempoReal } from './tempo-real.js';
+import { montarSimulacao } from './simulacao.js';
 import { $, digitando, el, gravarPref, lerPref, telaPequena } from './util.js';
 import { erro, fecharDialogoTopo, haDialogoAberto } from './ui.js';
 
@@ -46,6 +47,7 @@ $('#btn-clientes').append(el('span', {}, { icone: 'usuarios' }), el('span', { cl
 $('#btn-clientes').addEventListener('click', () => { fecharGaveta(); abrirGestao(); });
 $('#nav-mapa').addEventListener('click', () => fecharGaveta());
 montarUsuario();
+montarSimulacao();
 
 const btnNav = $('#btn-nav');
 btnNav.innerHTML = icone('painel');
