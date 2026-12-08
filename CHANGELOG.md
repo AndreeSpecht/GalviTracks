@@ -4,6 +4,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não lançado]
 
+### Modo demonstração
+- Botão escondido do gestor (5 cliques rápidos no logo ou Ctrl+Alt+D) que coloca os motoboys livres para fazer entregas virtuais por até 4 horas (padrão 2 h): sorteiam de 2 a 4 clientes, seguem as ruas pelo OSRM, aceleram nas retas, freiam nas curvas, param em semáforos e alguns minutos em cada cliente, voltam para a loja e saem de novo.
+- As posições passam pelo mesmo filtro de GPS, alertas e SSE do OwnTracks, mas **não são gravadas** (nem trilha nem histórico). Motoboy com rota montada ou celular ativo nos últimos 5 minutos fica de fora.
+- `GET/POST /api/simulacao` (só gestor), `radar_tracker/simulacao.py`, `static/js/simulacao.js`, 4 testes novos.
+
 ### Testes do frontend
 - 56 testes dos módulos do painel com `node:test` e jsdom (`tests/frontend/`): API, tempo real (SSE e polling), busca, diálogos e formulários, resumo, gestão de usuários e proteção contra XSS. Cobertura medida com o c8 (`npm run cobertura`), contando todos os arquivos JS: 36%. Novo job `frontend` no GitHub Actions.
 

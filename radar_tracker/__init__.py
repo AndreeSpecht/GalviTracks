@@ -8,6 +8,7 @@ from flask import Flask
 from .config import Config, carregar_motoboys
 from .db import Banco
 from .frota import Frota
+from .simulacao import Simulacao
 from .stream import Streams
 
 __version__ = "0.9.0"
@@ -41,14 +42,18 @@ def create_app(config=None, motoboys=None):
     app.json.ensure_ascii = False
     banco.iniciar_retencao(cfg.TRACKLOG_DIAS)
 
+    simulacao = Simulacao(frota, banco, cfg)
+
     def fechar():
+        simulacao.parar()
         frota.fechar()
         banco.fechar()
         atexit.unregister(fechar)
 
     atexit.register(fechar)
     app.extensions["radar"] = {"config": cfg, "banco": banco, "frota": frota,
-                               "streams": Streams(cfg.STREAM_MAX), "fechar": fechar}
+                               "streams": Streams(cfg.STREAM_MAX), "fechar": fechar,
+                               "simulacao": simulacao}
 
     from .api import bp
     from .auth import bp as bp_auth, configurar as configurar_login

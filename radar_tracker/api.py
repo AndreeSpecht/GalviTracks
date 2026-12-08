@@ -428,6 +428,28 @@ def _aba_indicadores(wb, inicio, fim):
     ws.freeze_panes = "B4"
 
 
+# Modo demonstração (botão escondido do gestor): motoboys virtuais pelas ruas, sem gravar no banco
+@bp.route("/api/simulacao", methods=["GET", "POST"])
+def simulacao():
+    from .auth import exigir_gestor
+
+    recusa = exigir_gestor()
+    if recusa:
+        return recusa
+    sim = current_app.extensions["radar"]["simulacao"]
+    if request.method == "POST":
+        d = _json()
+        if d.get("acao") == "parar":
+            sim.parar()
+        else:
+            minutos = _campo(d, "minutos", int) if "minutos" in d else 120
+            if not 1 <= minutos <= 240:
+                return jsonify({"ok": 0, "erro": "Duração entre 1 e 240 minutos."}), 400
+            if not sim.iniciar(minutos):
+                return jsonify({"ok": 0, "erro": "Nenhum motoboy livre (sem rota e sem celular ativo) para simular."})
+    return jsonify({"ok": 1, **sim.status()})
+
+
 # Gera o Excel em memória (BytesIO, sem arquivo no disco) com as abas Histórico e Indicadores
 @bp.route("/baixar_excel")
 def baixar_excel():

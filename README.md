@@ -88,7 +88,7 @@ Outros detalhes do painel: tema claro e escuro, layout para celular, atalhos de 
 - **Login:** senhas com hash scrypt, sessão assinada, limite de 5 tentativas em 5 min por IP e recusa de requisições de outros sites.
 - **Resiliência:** a rota em andamento sobrevive a um reinício do servidor (sessão gravada de forma atômica), e o cálculo de rotas funciona offline.
 - **Instalação em um clique:** o `GalviTracks.exe` (C#) cria o ambiente Python, abre o túnel, sobe o servidor e o painel; fechar a janela encerra tudo.
-- **Qualidade:** 157 testes do backend (pytest, cobertura de 95%) e 56 do frontend (node:test + jsdom, cobertura de 36%), no GitHub Actions em Windows e Ubuntu (Python 3.10, 3.12 e 3.13).
+- **Qualidade:** 161 testes do backend (pytest, cobertura de 95%) e 56 do frontend (node:test + jsdom, cobertura de 36%), no GitHub Actions em Windows e Ubuntu (Python 3.10, 3.12 e 3.13).
 
 ## Arquitetura
 
@@ -126,7 +126,7 @@ Detalhes, diagramas de estado e sequência e as decisões de projeto estão em [
 | Hospedagem | **Docker · Caddy · Oracle Cloud** | Servidor na nuvem com HTTPS automático e backup diário |
 | Acesso dos celulares (servidor local) | **ngrok** | Túnel HTTPS até um servidor no PC da loja |
 | Instalador | **C# (.NET Framework)** | `GalviTracks.exe` |
-| Qualidade | **pytest · node:test · c8 · GitHub Actions** | 157 testes do backend e 56 do frontend |
+| Qualidade | **pytest · node:test · c8 · GitHub Actions** | 161 testes do backend e 56 do frontend |
 
 ## Início rápido
 
@@ -238,7 +238,7 @@ O `.env`, o `config/motoboys.json` e o `tools/ngrok.exe` são versionados. O ban
 
 ```bash
 pip install -r requirements-dev.txt
-pytest --cov=radar_tracker          # backend: 157 testes, cobertura ~95%
+pytest --cov=radar_tracker          # backend: 161 testes, cobertura ~95%
 
 npm install
 npm test                            # frontend: 56 testes dos módulos do painel (jsdom)

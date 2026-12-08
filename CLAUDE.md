@@ -28,6 +28,7 @@ Rotas: OSRM público (fallback offline por Haversine) · Endereços: Nominatim �
 | `radar_tracker/db.py` | SQLite: esquema, migrações, retenção da trilha |
 | `radar_tracker/stream.py` | SSE (`Streams`, `eventos`) |
 | `radar_tracker/alertas.py` | sem sinal, parado fora de cliente, bateria baixa |
+| `radar_tracker/simulacao.py` | modo demonstração escondido (gestor: 5 cliques no logo ou Ctrl+Alt+D): motoboys virtuais pelas ruas, sem gravar no banco |
 | `radar_tracker/geo.py`, `roteamento.py` | haversine, vizinho mais próximo, OSRM/Nominatim |
 | `radar_tracker/static/js/main.js` | entrada do painel (módulos: mapa, marcadores, tempo-real, rota, busca, clientes, historico, replay, resumo, notificacoes, ui...) |
 | `radar_tracker/static/css/app.css` | design system com a identidade Galvitech (tokens do ERP de oficinas), tema claro/escuro |
@@ -39,7 +40,7 @@ Rotas: OSRM público (fallback offline por Haversine) · Endereços: Nominatim �
 | `scripts/windows/tunel_ngrok.bat` | abre só o túnel |
 | `scripts/docs/` | gerador do cronograma: `dados.js` (fonte) + `gerar.js` → `.docx` e `.md` |
 | `scripts/docs/cena_demo.py`, `capturas_readme.py` | regeneram as imagens do README em `docs/img/` (cena isolada na porta 5098 com cópia do banco + Playwright com o Edge; Playwright e Pillow ficam num venv à parte) |
-| `tests/` | pytest (157 testes, cobertura 95%); `tests/frontend/`: 56 testes do painel com node:test + jsdom (`npm test`, `npm run cobertura`: 36%) |
+| `tests/` | pytest (161 testes, cobertura 95%); `tests/frontend/`: 56 testes do painel com node:test + jsdom (`npm test`, `npm run cobertura`: 36%) |
 
 Documentação: `docs/` (instalacao, requisitos, arquitetura, api, banco-de-dados, desenvolvimento, cronograma) e `CHANGELOG.md`.
 
