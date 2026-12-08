@@ -106,6 +106,18 @@ Cada motoboy em `/api/estado` traz a lista `alertas`, e `GET /api/alertas` devol
 | `parado` | alerta | Em entrega, sem sair de um raio de `ALERTA_RAIO_PARADO_M` (50 m) há `ALERTA_PARADO_MIN` (10 min) e a mais de `ALERTA_RAIO_CLIENTE_M` (100 m) de clientes, paradas e loja. Não aparece junto com `sem_sinal`. |
 | `bateria_baixa` | aviso | `batt` abaixo de `ALERTA_BATERIA_MIN` (20%) e celular fora da tomada. Vale mesmo fora da entrega. |
 
+## Modo demonstração
+
+`GET /api/simulacao` e `POST /api/simulacao` (só gestor; operador recebe 403). Coloca os motoboys livres para fazer entregas virtuais pelas ruas, sem gravar trilha nem histórico. No painel, abre com 5 cliques rápidos no logo ou Ctrl+Alt+D.
+
+```json
+POST {"acao": "iniciar", "minutos": 120}   // 1 a 240; padrão 120
+POST {"acao": "parar"}
+→ {"ok": 1, "ativa": true, "restante_s": 7199, "fim_ts": 1796745000, "motoboys": ["Guilherme", "Rafael"]}
+```
+
+Responde `{"ok": 0, "erro": ...}` se nenhum motoboy estiver livre (sem rota montada e sem celular ativo nos últimos 5 minutos).
+
 ## GPS (OwnTracks)
 
 `POST /api/gps/owntracks`: recebe o [payload de localização do OwnTracks](https://owntracks.org/booklet/tech/json/#_typelocation).
